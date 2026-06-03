@@ -252,7 +252,7 @@ bool validate_host(std::string& host_value, uint16_t& port_out)
 
 } // anonymous namespace
 
-
+#include <iostream>
 // ════════════════════════════════════════════════════════════
 //  HttpParser::feed
 //  Main entry point — advance parse as far as the buffer allows.
@@ -273,10 +273,19 @@ void HttpParser::feed(Connection *conn)
     {
         _parseRequestLine(conn->readBuffer(), conn->request());
         const Location* loc = conn->config()->matchLocation(conn->request().path);    
-        if (loc && loc->getClientMaxBodySize() > 0)    
+        if (loc && loc->getClientMaxBodySize() > 0)  
+        {
+            std::cout << "----------------------------1----------------------------" << std::endl;
+            std::cout << "conn->request().max_body_size = " <<  conn->request().max_body_size <<"$$$"<< std::endl;
+            std::cout << "loc->getClientMaxBodySize()   = " <<  loc->getClientMaxBodySize()   <<"$$$"<< std::endl;
             conn->request().max_body_size = loc->getClientMaxBodySize();    
-        else    
+        }  
+        else
+        {
+            std::cout << "----------------------------2----------------------------" << std::endl;
+
             conn->request().max_body_size = conn->config()->getMaxBody();  
+        }    
         conn->updateBufferSizes(conn->request().max_body_size);
     }
 
